@@ -18,7 +18,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY . .
 
 # Create data directory for SQLite
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data && chown -R node:node /app/data
 
 # Non-root user
 USER node
