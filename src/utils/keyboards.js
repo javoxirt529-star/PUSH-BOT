@@ -78,12 +78,13 @@ export function ratingActionsKeyboard(ctx, hasReview) {
 
 export function downloadKeyboard(ctx) {
   return new InlineKeyboard()
-    .text(ctx.t("downloadAndroid"), "download_android")
+    .url("📱 Android APK", "https://github.com/javoxirt529-star/Toxirov_J/releases/latest/download/PushupLegends-Android.apk")
     .row()
-    .text(ctx.t("downloadWindows"), "download_windows")
+    .url("💻 Windows EXE", "https://github.com/javoxirt529-star/Toxirov_J/releases/latest/download/PushupLegends-Windows-Setup.exe")
     .row()
-    .url(ctx.t("downloadWeb"), "https://toxirov-j.netlify.app/");
+    .url("🌐 Web / iPhone versiyasi", "https://toxirov-j.netlify.app/");
 }
+
 
 export function leaderboardSortKeyboard(ctx, current = "total_pushups") {
   const sorts = [
