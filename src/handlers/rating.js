@@ -1,7 +1,15 @@
-import { ratingKeyboard, ratingActionsKeyboard, mainKeyboard } from "../utils/keyboards.js";
+import { ratingKeyboard, ratingActionsKeyboard, mainKeyboard, leaderboardSortKeyboard } from "../utils/keyboards.js";
+import { StatsModel } from "../models/Stats.js";
 import { RatingModel } from "../models/Rating.js";
 
 export function registerRatingHandlers(bot) {
+  bot.filter((ctx) => ctx.message?.text === ctx.t("btnLeaderboard"), async (ctx) => {
+    const list = StatsModel.getLeaderboard("total_pushups", 10)
+      .map((u, i) => `${i + 1}. ${u.first_name || u.username || "User"} — ${u.total_pushups || 0}`)
+      .join("\n") || ctx.t("leaderboardEmpty");
+    await ctx.reply(ctx.t("leaderboardTitle", { list }), { reply_markup: leaderboardSortKeyboard(ctx, "total_pushups") });
+  });
+
   bot.filter((ctx) => ctx.message?.text === ctx.t("btnRate"), async (ctx) => {
     const userRating = RatingModel.findByUserId(ctx.dbUser.id);
     const avg = RatingModel.getAverage() || {};

@@ -1,12 +1,14 @@
-import { adminPanelKeyboard, adminBroadcastTargetKeyboard, adminBroadcastConfirmKeyboard, adminUserActionsKeyboard } from "../utils/keyboards.js";
+import { isOwner } from "../utils/owner.js";
+import { sendToMany } from "../utils/send.js";
+import { adminPanelKeyboard, adminBroadcastTargetKeyboard, adminBroadcastConfirmKeyboard, adminUserActionsKeyboard, mainKeyboard } from "../utils/keyboards.js";
 import { AnalyticsModel } from "../models/Analytics.js";
 import { UserModel } from "../models/User.js";
-import { ActivityModel, AdminLogModel } from "../models/Activity.js";
+import { ActivityModel, AdminLogModel, BroadcastModel } from "../models/Activity.js";
 import { RatingModel } from "../models/Rating.js";
 
 export function registerAdminHandlers(bot) {
   const adminOnly = async (ctx, next) => {
-    if (!ctx.dbUser || (ctx.dbUser.role !== "admin" && ctx.dbUser.role !== "superadmin")) {
+    if (!isOwner(ctx)) {
       await ctx.reply(ctx.t("adminDenied"));
       return;
     }
@@ -45,7 +47,7 @@ export function registerAdminHandlers(bot) {
 
   bot.callbackQuery("admin_users", adminOnly, async (ctx) => {
     await ctx.answerCallbackQuery();
-    const users = UserModel.getAll(0, 20);
+    const users = UserModel.getAll({ limit: 20 });
     let list = "";
     for (const u of users) {
       list += `👤 ${u.first_name || u.username || u.telegram_id} — ${u.role}\n`;
@@ -70,14 +72,14 @@ export function registerAdminHandlers(bot) {
 
   bot.on("message:text", async (ctx, next) => {
     if (ctx.session?.awaiting === "broadcast_text") {
-      if (!ctx.dbUser || (ctx.dbUser.role !== "admin" && ctx.dbUser.role !== "superadmin")) {
+      if (!isOwner(ctx)) {
         ctx.session.awaiting = null;
         return next();
       }
       const text = ctx.message.text;
       ctx.session.broadcastText = text;
       ctx.session.awaiting = "broadcast_confirm";
-      await ctx.reply(ctx.t("adminBroadcastConfirm"), { reply_markup: adminBroadcastConfirmKeyboard(ctx) });
+      await ctx.reply(ctx.t("adminBroadcastConfirm", { count: BroadcastModel.getRecipients(ctx.session.broadcastTarget || "all").length, text }), { reply_markup: adminBroadcastConfirmKeyboard(ctx) });
       return;
     }
     return next();
@@ -91,19 +93,13 @@ export function registerAdminHandlers(bot) {
     ctx.session.broadcastText = null;
     ctx.session.broadcastTarget = null;
 
-    const users = UserModel.getAllUserIds();
+    if (!text) return;
+    const ids = BroadcastModel.getRecipients(target).map((u) => u.telegram_id);
     await ctx.reply(ctx.t("adminBroadcastStarted"));
-
-    let sent = 0, failed = 0;
-    for (const u of users) {
-      try {
-        await ctx.api.sendMessage(u.telegram_id, text);
-        sent++;
-      } catch (e) {
-        failed++;
-      }
-    }
-    await ctx.reply(ctx.t("adminBroadcastDone", { sent, failed }));
+    // await qilinmaydi: bot yuborish vaqtida ham ishlayveradi
+    sendToMany(ids, (id) => ctx.api.sendMessage(id, text))
+      .then((r) => ctx.reply(ctx.t("adminBroadcastDone", r)))
+      .catch((e) => console.error("Yuborishda xato:", e));
   });
 
   bot.callbackQuery("broadcast_cancel", adminOnly, async (ctx) => {

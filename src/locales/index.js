@@ -1,8 +1,13 @@
 import uz from "./uz.js";
 import en from "./en.js";
 import ru from "./ru.js";
+import extra from "./extra.js";
 
-const locales = { uz, en, ru };
+const locales = { uz: { ...uz, ...extra.uz }, en: { ...en, ...extra.en }, ru: { ...ru, ...extra.ru } };
+
+// Matn menyu tugmasimi?
+export const isMenuText = (text) => Object.values(locales).some((d) =>
+  Object.entries(d).some(([k, v]) => (k.startsWith("btn") || k === "back" || k === "cancel") && v === text));
 
 export function t(lang, key, params = {}) {
   const dict = locales[lang] || locales.uz;

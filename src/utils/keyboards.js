@@ -1,5 +1,5 @@
 import { Keyboard, InlineKeyboard } from "grammy";
-import { t, getSupportedLanguages } from "../locales/index.js";
+import { isOwner } from "./owner.js";
 
 export function mainKeyboard(ctx) {
   const kb = new Keyboard()
@@ -18,10 +18,11 @@ export function mainKeyboard(ctx) {
     .text(ctx.t("btnRate"))
     .text(ctx.t("btnFeedback"))
     .row()
+    .text(ctx.t("btnInvite"))
     .text(ctx.t("btnHelp"));
 
   // Admin button for admins
-  if (ctx.dbUser && ["admin", "superadmin"].includes(ctx.dbUser.role)) {
+  if (isOwner(ctx)) {
     kb.row().text(ctx.t("btnAdmin"));
   }
 
@@ -112,6 +113,8 @@ export function adminPanelKeyboard(ctx) {
     .row()
     .text(ctx.t("adminLogs"), "admin_logs")
     .text(ctx.t("adminSettings"), "admin_settings")
+    .row()
+    .text("🚀 1-yanvar xabari", "launch_preview")
     .row()
     .text(ctx.t("back"), "back_main");
 }

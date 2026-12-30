@@ -22,16 +22,16 @@ export function registerHistoryHandlers(bot) {
     let text = ctx.t("historyTitle", { list: "" }) + "\n\n";
     for (const item of history) {
       const date = new Date(item.created_at).toLocaleString(ctx.lang === "ru" ? "ru-RU" : ctx.lang === "en" ? "en-US" : "uz-UZ");
-      text += `📌 *${item.action}*\n${item.details || "—"}\n_${date}_\n\n`;
+      text += `📌 ${item.action}\n${(item.details || "—").slice(0, 200)}\n${date}\n\n`;
     }
     text += ctx.t("historyPage", { page: page + 1, total: totalPages });
 
     const kb = new (await import("grammy")).InlineKeyboard();
     if (page > 0) kb.text("⬅️ Oldingi", `history_page_${page - 1}`);
     if (page < totalPages - 1) kb.text("Keyingi ➡️", `history_page_${page + 1}`);
-    kb.row().text(ctx.t("back"), "menu_main");
+    kb.row().text(ctx.t("back"), "back_main");
 
-    await ctx.reply(text, { reply_markup: kb, parse_mode: "MarkdownV2" });
+    await ctx.reply(text, { reply_markup: kb });
   });
 
   bot.callbackQuery(/^history_page_(\d+)$/, async (ctx) => {
@@ -52,19 +52,19 @@ export function registerHistoryHandlers(bot) {
     let text = ctx.t("historyTitle", { list: "" }) + "\n\n";
     for (const item of history) {
       const date = new Date(item.created_at).toLocaleString(ctx.lang === "ru" ? "ru-RU" : ctx.lang === "en" ? "en-US" : "uz-UZ");
-      text += `📌 *${item.action}*\n${item.details || "—"}\n_${date}_\n\n`;
+      text += `📌 ${item.action}\n${(item.details || "—").slice(0, 200)}\n${date}\n\n`;
     }
     text += ctx.t("historyPage", { page: page + 1, total: totalPages });
 
     const kb = new (await import("grammy")).InlineKeyboard();
     if (page > 0) kb.text("⬅️ Oldingi", `history_page_${page - 1}`);
     if (page < totalPages - 1) kb.text("Keyingi ➡️", `history_page_${page + 1}`);
-    kb.row().text(ctx.t("back"), "menu_main");
+    kb.row().text(ctx.t("back"), "back_main");
 
     try {
-      await ctx.editMessageText(text, { reply_markup: kb, parse_mode: "MarkdownV2" });
+      await ctx.editMessageText(text, { reply_markup: kb });
     } catch (e) {
-      await ctx.reply(text, { reply_markup: kb, parse_mode: "MarkdownV2" });
+      await ctx.reply(text, { reply_markup: kb });
     }
   });
 }

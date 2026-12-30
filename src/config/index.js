@@ -14,6 +14,7 @@ export const config = {
   database: {
     path: process.env.DB_PATH || "./data/pushup-legends.db",
   },
+  seedUserIds: (process.env.SEED_USER_IDS || "").split(",").map(s => s.trim()).filter(s => /^\d+$/.test(s)),
   admin: {
     ids: (process.env.ADMIN_IDS || "").split(",").map(id => id.trim()).filter(Boolean),
   },

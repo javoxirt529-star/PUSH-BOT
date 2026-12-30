@@ -140,6 +140,17 @@ export function initializeDatabase() {
     )
   `);
 
+  db.exec(`CREATE TABLE IF NOT EXISTS referrals (
+    invited_id INTEGER PRIMARY KEY, inviter_id INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')))`);
+  db.exec(`CREATE TABLE IF NOT EXISTS support_map (
+    admin_chat INTEGER NOT NULL, message_id INTEGER NOT NULL, user_tg INTEGER NOT NULL,
+    PRIMARY KEY (admin_chat, message_id))`);
+  db.exec(`CREATE TABLE IF NOT EXISTS launch_sent (telegram_id INTEGER PRIMARY KEY)`);
+
+  // Eski foydalanuvchilarni SEED_USER_IDS orqali qayta tiklash (takror ishlasa ham zarari yo'q)
+  const seed = db.prepare("INSERT OR IGNORE INTO users (telegram_id) VALUES (?)");
+  for (const id of config.seedUserIds) seed.run(Number(id));
+
   // Create indexes
   db.exec(`CREATE INDEX IF NOT EXISTS idx_users_telegram_id ON users(telegram_id)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_users_linked_account ON users(linked_account_id)`);
