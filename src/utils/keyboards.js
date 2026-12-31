@@ -79,9 +79,9 @@ export function ratingActionsKeyboard(ctx, hasReview) {
 
 export function downloadKeyboard(ctx) {
   return new InlineKeyboard()
-    .url("📱 Android APK", "https://github.com/javoxirt529-star/Toxirov_J/releases/download/v1.0.2/PushupLegends-Android.apk")
+    .url("📱 Android APK", "https://github.com/javoxirt529-star/Toxirov_J/releases/latest/download/PushupLegends-Android.apk")
     .row()
-    .url("💻 Windows EXE", "https://github.com/javoxirt529-star/Toxirov_J/releases/download/v1.0.2/PushupLegends-Windows-Setup.exe")
+    .url("💻 Windows EXE", "https://github.com/javoxirt529-star/Toxirov_J/releases/latest/download/PushupLegends-Windows-Setup.exe")
     .row()
     .url("🌐 Web / iPhone versiyasi", "https://toxirov-j.netlify.app/");
 }
